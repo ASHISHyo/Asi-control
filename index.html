@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASI CONTROL</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:22px;
+ background:#070b16;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{text-align:center;padding:25px}
+h1{color:#00c8ff;letter-spacing:3px}
+.card{
+ max-width:420px;
+ margin:20px auto;
+ padding:22px;
+ background:linear-gradient(140deg,#17233b,#0d1425);
+ border:1px solid #263c5e;
+ border-radius:20px;
+}
+input,button{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border-radius:9px;
+ border:1px solid #38516f;
+}
+input{background:#080f20;color:white}
+button{
+ background:#00aeea;
+ color:#00101c;
+ font-weight:bold;
+ border:0;
+}
+#dashboard{display:none}
+#loginMessage,#dbStatus{color:#00d9ff}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ASI CONTROL</h1>
+<p>Secure Device Management</p>
+</header>
+
+<div class="card" id="loginBox">
+<h2>Admin Login</h2>
+<input id="adminEmail" type="email" placeholder="Admin Email">
+<input id="adminPassword" type="password" placeholder="Password">
+<button id="loginBtn">LOGIN</button>
+<p id="loginMessage"></p>
+</div>
+
+<div class="card" id="dashboard">
+<h2>Welcome ASI YOGI</h2>
+<p>Admin Dashboard</p>
+<hr>
+<h3>Database Status</h3>
+<p id="dbStatus">Not tested</p>
+<button id="dbTestBtn">TEST DATABASE</button>
+<button id="logoutBtn">LOGOUT</button>
+</div>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ setDoc,
+ getDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyD5nPNWDt6dLDZYFXkco1XYhlVZ3kNGQps",
+ authDomain: "asi-control-cfab8.firebaseapp.com",
+ projectId: "asi-control-cfab8",
+ storageBucket: "asi-control-cfab8.firebasestorage.app",
+ messagingSenderId: "734815000460",
+ appId: "1:734815000000:web:120fa5d0b2bd489ac328a9"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const adminUID = "3n6Y3ezauTb2kqjma87E1y0Qm9t2";
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("loginMessage");
+const status = document.getElementById("dbStatus");
+
+onAuthStateChanged(auth, user => {
+ if(user && user.uid === adminUID){
+  loginBox.style.display="none";
+  dashboard.style.display="block";
+ }else{
+  loginBox.style.display="block";
+  dashboard.style.display="none";
+  if(user) signOut(auth);
+ }
+});
+
+document.getElementById("loginBtn").onclick = async () => {
+ const email = document.getElementById("adminEmail").value.trim();
+ const password = document.getElementById("adminPassword").value;
+ message.textContent="Checking login...";
+
+ try{
+  const result = await signInWithEmailAndPassword(auth,email,password);
+  if(result.user.uid !== adminUID){
+   await signOut(auth);
+   message.textContent="Admin access denied";
+  }
+ }catch(error){
+  message.textContent="Login failed: "+error.code;
+ }
+};
+
+document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+document.getElementById("dbTestBtn").onclick = async () => {
+ const user = auth.currentUser;
+ if(!user || user.uid !== adminUID) return;
+
+ status.textContent="Testing...";
+ try{
+  const ref=doc(db,"admins",user.uid);
+  await setDoc(ref,{
+   connectionTest:"Connected",
+   updatedAt:serverTimestamp()
+  },{merge:true});
+
+  const result=await getDoc(ref);
+  status.textContent=result.exists()
+   ?"Database Connected Successfully"
+   :"Data not found";
+ }catch(error){
+  status.textContent="Error: "+error.code;
+ }
+};
+</script>
+
+</body>
+</html>
