@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASI CONTROL - Device Pairing</title>
+<style>
+body {
+  background:#070b16;
+  color:white;
+  font-family:Arial;
+  padding:22px;
+}
+.card {
+  background:#17233b;
+  border:1px solid #263c5e;
+  border-radius:18px;
+  padding:22px;
+  margin-top:35px;
+}
+h1 {color:#00c8ff;text-align:center}
+p {color:#bdcbe0;line-height:1.6}
+button {
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:12px;
+  background:#00aeea;
+  color:white;
+  font-size:16px;
+  margin-top:15px;
+}
+#result {color:#36e6a0;text-align:center}
+</style>
+</head>
+<body>
+<h1>ASI CONTROL</h1>
+<div class="card"> 
+  
+<h2>Connect Device</h2>
+<p>Admin: ASI YOGI</p>
+<p>यह फोन Admin से कनेक्ट होने का अनुरोध प्राप्त करेगा।</p>
+<p>कनेक्शन की अनुमति देने पर ही सुरक्षित Device Pairing आगे बढ़ेगी।</p>
+
+<label>
+<input type="checkbox" id="agree">
+मैं इस फोन को Admin से जोड़ने की अनुमति देता/देती हूँ।
+</label>
+
+<button onclick="approve()">Allow Pairing</button>
+<p id="result"></p>
+</div>
+
+<script>
+function approve() {
+ const agree = document.getElementById("agree");
+ const result = document.getElementById("result");
+
+ if (!agree.checked) {
+   result.textContent = "पहले अपनी सहमति दें।";
+   return;
+ }
+
+ result.textContent =
+ "सहमति दर्ज हुई। वास्तविक सुरक्षित कनेक्शन के लिए सर्वर सेटअप बाकी है।";
+}
+</script>
+</body>
+</html>
